@@ -1,0 +1,19 @@
+{
+  "name": "Máy tính thông minh",
+  "short_name": "Máy tính",
+  "description": "Máy tính có giọng nói tiếng Việt và làm tròn tùy chỉnh.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f5fa",
+  "theme_color": "#123b72",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

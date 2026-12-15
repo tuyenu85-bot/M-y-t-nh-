@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b72">
+  <meta name="description" content="Máy tính thông minh, nhập phép tính bằng giọng nói tiếng Việt và làm tròn theo cài đặt.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Máy tính thông minh</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">∑</div><div><strong>Máy tính thông minh</strong><small>Máy tính · Giọng nói · Đơn hàng</small></div></div>
+    <button class="icon-btn" id="settingsOpen" aria-label="Cài đặt">⚙</button>
+  </header>
+
+  <main class="shell">
+    <nav class="tabs" aria-label="Chế độ">
+      <button class="tab active" data-tab="calculator">Máy tính</button>
+      <button class="tab" data-tab="orders">Đơn hàng</button>
+      <button class="tab" data-tab="history">Lịch sử</button>
+    </nav>
+
+    <section id="calculator" class="panel active">
+      <div class="display-card">
+        <label for="expression">Phép tính</label>
+        <textarea id="expression" rows="2" placeholder="Ví dụ: 3.000.000.000 ÷ 1767" spellcheck="false"></textarea>
+        <div class="display-actions">
+          <span id="voiceStatus" class="muted" aria-live="polite">Sẵn sàng tính toán</span>
+          <button id="clearExpr" class="text-btn">Xóa</button>
+        </div>
+        <div class="result-label">KẾT QUẢ</div>
+        <div id="result" class="result">0</div>
+        <div id="exactResult" class="exact-result">Kết quả chính xác sẽ hiển thị tại đây</div>
+        <div class="result-actions">
+          <button id="copyResult" class="secondary-btn">Sao chép</button>
+          <button id="speakResult" class="secondary-btn">🔊 Đọc kết quả</button>
+        </div>
+      </div>
+
+      <div class="voice-card">
+        <button id="micBtn" class="mic-btn" aria-label="Bắt đầu đọc phép tính">🎙</button>
+        <div><strong>Nhập phép tính bằng giọng nói</strong><p>Ví dụ: “ba tỷ chia một nghìn bảy trăm sáu mươi bảy bằng”.</p></div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button data-value="(">(</button><button data-value=")">)</button><button data-value="%">%</button><button class="danger" data-action="back">⌫</button>
+        <button data-value="7">7</button><button data-value="8">8</button><button data-value="9">9</button><button class="operator" data-value="÷">÷</button>
+        <button data-value="4">4</button><button data-value="5">5</button><button data-value="6">6</button><button class="operator" data-value="×">×</button>
+        <button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button class="operator" data-value="−">−</button>
+        <button data-value="0">0</button><button data-value=",">,</button><button class="operator" data-action="equals">=</button><button class="operator" data-value="+">+</button>
+      </div>
+      <p class="hint">Mẹo: nhấn “=” hoặc nói “bằng” để tính. Dấu phẩy dùng cho phần thập phân.</p>
+    </section>
+
+    <section id="orders" class="panel">
+      <div class="section-heading"><div><h2>Tính nhiều dòng</h2><p>Nhập mỗi mã hàng trên một dòng. Có thể tính từng dòng hoặc cộng tổng.</p></div></div>
+      <div class="order-card">
+        <label for="orderLines">Danh sách phép tính</label>
+        <textarea id="orderLines" rows="7" placeholder="Mã 1: 125000 × 3&#10;Mã 2: 85000 × 12&#10;Mã 3: 1697792,87"></textarea>
+        <div class="button-row"><button id="calcOrder" class="primary-btn">Tính đơn hàng</button><button id="clearOrder" class="secondary-btn">Xóa danh sách</button></div>
+      </div>
+      <div id="orderOutput" class="order-output"><p class="muted">Kết quả từng dòng và tổng đơn sẽ hiển thị ở đây.</p></div>
+      <p class="hint">Bạn có thể chọn trong Cài đặt: làm tròn từng dòng trước khi cộng, hoặc cộng kết quả chính xác rồi mới làm tròn tổng.</p>
+    </section>
+
+    <section id="history" class="panel">
+      <div class="section-heading"><div><h2>Lịch sử tính toán</h2><p>Lưu trên thiết bị này.</p></div><button id="clearHistory" class="text-btn">Xóa lịch sử</button></div>
+      <div id="historyList" class="history-list"><p class="muted">Chưa có phép tính nào.</p></div>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="settings">
+      <div class="dialog-head"><div><h2>Cài đặt</h2><p>Các lựa chọn được tự động lưu.</p></div><button class="icon-btn" value="close" aria-label="Đóng">✕</button></div>
+      <label for="roundDigits">Làm tròn đến</label>
+      <select id="roundDigits"><option value="0">Số nguyên (0 chữ số)</option><option value="1">1 chữ số thập phân</option><option value="2">2 chữ số thập phân</option><option value="3">3 chữ số thập phân</option><option value="4">4 chữ số thập phân</option><option value="6">6 chữ số thập phân</option><option value="full">Không làm tròn</option></select>
+      <label for="roundMode">Phương pháp làm tròn</label>
+      <select id="roundMode"><option value="normal">Thông thường (từ 5 làm tròn lên)</option><option value="up">Luôn làm tròn lên</option><option value="down">Luôn làm tròn xuống</option></select>
+      <label for="orderRounding">Cách làm tròn đơn hàng</label>
+      <select id="orderRounding"><option value="final">Giữ chính xác từng dòng, làm tròn tổng cuối</option><option value="each">Làm tròn từng dòng rồi cộng tổng</option></select>
+      <label for="voiceGender">Giọng đọc</label>
+      <select id="voiceGender"><option value="female">Ưu tiên giọng nữ</option><option value="male">Ưu tiên giọng nam</option><option value="system">Giọng mặc định của thiết bị</option></select>
+      <label class="check-row"><input id="showExact" type="checkbox" checked> Hiển thị cả kết quả chính xác chưa làm tròn</label>
+      <label class="check-row"><input id="groupThousands" type="checkbox" checked> Hiển thị dấu phân cách hàng nghìn</label>
+      <div class="settings-note">Lưu ý: giọng đọc và nhận dạng tiếng Việt phụ thuộc các giọng/ngôn ngữ mà trình duyệt trên điện thoại cung cấp. Ứng dụng không gửi phép tính lên máy chủ.</div>
+      <div class="button-row"><button type="button" id="resetSettings" class="secondary-btn">Khôi phục mặc định</button><button class="primary-btn" value="close">Đóng</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
